@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>لعبة الفعل المضارع المناسب - مغامرة الكلمات</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0ebdf 0%, #e2d8c8 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Tahoma', 'Noto Naskh Arabic', 'Cairo', 'Amiri', serif;
+            padding: 1rem;
+        }
+
+        .game-wrapper {
+            max-width: 1300px;
+            width: 100%;
+            background: #fffbf0;
+            border-radius: 3rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2), 0 0 0 2px #ffea9e;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        /* رأس اللعبة */
+        .game-header {
+            background-color: #21417b;
+            padding: 1.2rem 1rem;
+            text-align: center;
+            border-bottom: 5px solid #ffea9e;
+        }
+
+        .game-header h1 {
+            font-size: 1.8rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .game-header h1 span {
+            background: #ffea9e;
+            color: #1e293b;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 1.1rem;
+        }
+
+        /* لوحة النقاط والرقم */
+        .stats-bar {
+            background-color: #1e293b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 2rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stat-card {
+            background: #0f172a;
+            padding: 0.4rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: bold;
+            font-size: 1.3rem;
+            color: #ffea9e;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.3), 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .stat-card span {
+            color: #ffea9e;
+            font-weight: 900;
+        }
+
+        /* منطقة السؤال */
+        .question-area {
+            background: white;
+            margin: 1.8rem 1.5rem;
+            padding: 2rem 1.5rem;
+            border-radius: 2rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            border-right: 8px solid #ffea9e;
+        }
+
+        .sentence {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: black; /* الأسئلة بالأسود */
+            text-align: center;
+            line-height: 1.6;
+            word-break: break-word;
+        }
+
+        .blank-highlight {
+            display: inline-block;
+            min-width: 130px;
+            background: #fff0c0;
+            border-bottom: 4px dashed #21417b;
+            padding: 0 0.3rem;
+            margin: 0 0.2rem;
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 1.7rem;
+        }
+
+        /* خيارات الأفعال (مبعثرة) */
+        .verbs-area {
+            background: #fef7e8;
+            margin: 0.5rem 1.5rem 1rem;
+            padding: 1.2rem;
+            border-radius: 2rem;
+            text-align: center;
+        }
+
+        .section-title {
+            background-color: #1e293b;
+            color: white;
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border-radius: 2rem;
+            font-size: 1.1rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .verbs-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .verb-card {
+            background: #ffea9e;
+            color: #1e293b;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 0.8rem 1.5rem;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 0 #b68b40;
+            border: none;
+            font-family: inherit;
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .verb-card:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #b68b40;
+        }
+
+        /* منطقة الإجابة المعروضة */
+        .selected-area {
+            background: #f2ede1;
+            margin: 1rem 1.5rem;
+            padding: 1rem;
+            border-radius: 1.5rem;
+            text-align: center;
+        }
+
+        .chosen-verb {
+            background: #1e293b;
+            color: #ffea9e;
+            padding: 0.5rem 1.2rem;
+            border-radius: 3rem;
+            font-size: 1.4rem;
+            display: inline-block;
+            font-weight: bold;
+        }
+
+        .verb-form {
+            margin-top: 0.7rem;
+            font-size: 1.2rem;
+            color: #1f2937;
+        }
+
+        .verb-form strong {
+            background: #e2e8f0;
+            padding: 0.2rem 1rem;
+            border-radius: 2rem;
+            font-family: monospace;
+            font-size: 1.3rem;
+        }
+
+        /* أزرار التحكم */
+        .control-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1.2rem 1.5rem 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background-color: #21417b;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.8rem;
+            font-size: 1.2rem;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-secondary {
+            background-color: #475569;
+        }
+
+        .feedback {
+            text-align: center;
+            font-size: 1.2rem;
+            padding: 0.7rem;
+            margin: 0 1.5rem 1.5rem;
+            background: #eef2ff;
+            border-radius: 2rem;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        /* نافذة النهاية */
+        .completion-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+            backdrop-filter: blur(3px);
+        }
+
+        .completion-card {
+            background: #ffea9e;
+            color: #1e293b;
+            padding: 2rem;
+            border-radius: 2rem;
+            text-align: center;
+            max-width: 320px;
+            width: 85%;
+            box-shadow: 0 20px 30px black;
+        }
+
+        .completion-card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 650px) {
+            .sentence {
+                font-size: 1.3rem;
+            }
+            .verb-card {
+                font-size: 1.2rem;
+                padding: 0.6rem 1rem;
+                min-width: 100px;
+            }
+            .game-header h1 {
+                font-size: 1.3rem;
+            }
+            .blank-highlight {
+                font-size: 1.3rem;
+                min-width: 90px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-wrapper" id="gameApp">
+    <div class="game-header">
+        <h1>📖 لعبة الفعل المضارع المناسب 🎮 <span>اختر الفعل واشكله!</span></h1>
+    </div>
+    <div class="stats-bar">
+        <div class="stat-card">⭐ النقاط: <span id="scoreValue">0</span></div>
+        <div class="stat-card">📋 السؤال: <span id="currentQ">1</span> / <span id="totalQ">5</span></div>
+    </div>
+
+    <!-- عرض الجملة مع فراغ -->
+    <div class="question-area">
+        <div class="sentence" id="sentenceDisplay"></div>
+    </div>
+
+    <!-- الأفعال المبعثرة -->
+    <div class="verbs-area">
+        <div class="section-title">📦 اختر الفعل المناسب من الصندوق المبعثر:</div>
+        <div class="verbs-grid" id="verbsContainer"></div>
+        <div class="selected-area">
+            <div>✨ الفعل المختار: <span class="chosen-verb" id="selectedVerbDisplay">—</span></div>
+            <div class="verb-form">🔊 صيغة الفعل المضارع المنصوب/المجزوم بالشكل: <strong id="verbFormPreview">—</strong></div>
+        </div>
+    </div>
+
+    <div class="control-buttons">
+        <button class="btn" id="checkBtn">✔️ تأكيد الإجابة</button>
+        <button class="btn btn-secondary" id="nextBtn">⏩ السؤال التالي</button>
+        <button class="btn btn-secondary" id="resetBtn">🔄 إعادة اللعبة</button>
+    </div>
+    <div class="feedback" id="feedbackMsg">🌟 اختر فعلاً مناسباً من البطاقات ثم اضغط تأكيد!</div>
+</div>
+
+<div id="completionModal" class="completion-modal">
+    <div class="completion-card">
+        <h2>🏆 تهانينا! 🏆</h2>
+        <p id="finalScoreMsg" style="font-size:1.4rem; margin:1rem 0;"></p>
+        <button class="btn" id="restartGameBtn">🎮 العب مرة أخرى</button>
+    </div>
+</div>
+
+<script>
+    // بيانات الأسئلة: الجملة بها فراغ ____ ، الأداة الناصبة (لن، أن، ...) والفعل المضارع المطلوب (المضارع المناسب مع الضبط)
+    // المطلوب: وضع فعل مضارع مناسب في الفراغ وضبطه بالشكل (منصوب أو مجزوم حسب الأداة)
+    // الأسئلة الخمسة:
+    // 1- لن ............ المجد   → الفعل المناسب: ينالَ / يبلغَ / يحققَ (نصب بعد لن)
+    // 2- احب ان ............ الانسان بالموعد → يلتزمَ / يفِيَ (منصوب بأن)
+    // 3- يفضل زيد ان ............ مبكرا → يستيقظَ / ينهضَ (منصوب)
+    // 4- من الافضل ان ............ الواجب كل يوم → يؤديَ / يعملَ (منصوب)
+    // 5- لن ............ عن قول الحق → نحيدَ / نتراجعَ / نترددَ (منصوب)
+    // سنختار أفعالاً مناسبة ونعرض للمستخدم خيارات متنوعة (5 خيارات مبعثرة) لكل سؤال لكن عشوائية ثابتة.
+    // لكل سؤال مجموعة أفعال (بعضها صحيح وبعضها خاطئ) ، على الطالب اختيار الفعل الصحيح مع ضبط الشكل (نعرض الفعل منصوباً إذا صح)
+    
+    const questionsList = [
+        {
+            text: "لن ............ المجد",
+            correctVerb: "يَنَالَ",
+            correctRaw: "ينال",
+            hint: "لن + الفعل المضارع = منصوب بالفتحة",
+            options: ["يَنَالَ", "يَغْفُلُ", "يَكْسَلُ", "يَهْرُبُ", "يَنْسَى"]
+        },
+        {
+            text: "أحب أن ............ الإنسان بالموعد",
+            correctVerb: "يَلْتَزِمَ",
+            correctRaw: "يلتزم",
+            hint: "أنْ + فعل مضارع منصوب",
+            options: ["يَلْتَزِمَ", "يَتَأَخَّرُ", "يَكْذِبُ", "يَنْسَى", "يُهْمِلُ"]
+        },
+        {
+            text: "يفضل زيد أن ............ مبكرًا",
+            correctVerb: "يَسْتَيْقِظَ",
+            correctRaw: "يستيقظ",
+            hint: "أن + فعل مضارع منصوب بالفتحة",
+            options: ["يَسْتَيْقِظَ", "يَنَامُ", "يَتَكَاسَلُ", "يُسَافِرُ", "يَلْعَبُ"]
+        },
+        {
+            text: "من الأفضل أن ............ الواجب كل يوم",
+            correctVerb: "يُؤَدِّيَ",
+            correctRaw: "يؤدي",
+            hint: "أنْ + الفعل المضارع منصوب",
+            options: ["يُؤَدِّيَ", "يُهْمِلَ", "يَنْسَى", "يَتَكَاْسَلَ", "يُؤَجِّلَ"]
+        },
+        {
+            text: "لن ............ عن قول الحق",
+            correctVerb: "نَحِيدَ",
+            correctRaw: "نحيد",
+            hint: "لن + الفعل المضارع منصوب (نحيدَ)",
+            options: ["نَحِيدَ", "نَتَرَدَّدُ", "نَجْبُنُ", "نَهْرُبُ", "نَكْذِبُ"]
+        }
+    ];
+
+    let currentIndex = 0;       // 0-index
+    let userScore = 0;
+    let answeredFlag = false;    // هل أجاب على السؤال الحالي (صحيحًا أو خاطئًا ومنع إعادة التأكيد)
+    let selectedVerb = null;     // الفعل الذي اختاره الطالب (النص الكامل المشكول)
+    let currentQuestion = null;
+    let confirmedAttempt = false; // للتأكد من الضغط على تأكيد قبل الانتقال
+
+    // عناصر DOM
+    const sentenceDisplay = document.getElementById("sentenceDisplay");
+    const verbsContainer = document.getElementById("verbsContainer");
+    const selectedVerbDisplaySpan = document.getElementById("selectedVerbDisplay");
+    const verbFormPreviewSpan = document.getElementById("verbFormPreview");
+    const scoreSpan = document.getElementById("scoreValue");
+    const currentQSpan = document.getElementById("currentQ");
+    const totalQSpan = document.getElementById("totalQ");
+    const feedbackMsgDiv = document.getElementById("feedbackMsg");
+    const checkBtn = document.getElementById("checkBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const completionModal = document.getElementById("completionModal");
+    const finalScoreMsgSpan = document.getElementById("finalScoreMsg");
+    const restartGameBtn = document.getElementById("restartGameBtn");
+
+    // وظائف الصوت باستخدام Web Audio
+    function playCorrectSound() {
+        try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = 880;
+            gain.gain.value = 0.25;
+            osc.type = "sine";
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.5);
+            osc.stop(audioCtx.currentTime + 0.5);
+            setTimeout(() => audioCtx.close(), 600);
+        } catch(e) { console.log("audio not supported"); }
+    }
+
+    function playWrongSound() {
+        try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = 520;
+            gain.gain.value = 0.2;
+            osc.type = "square";
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.4);
+            osc.stop(audioCtx.currentTime + 0.4);
+            setTimeout(() => audioCtx.close(), 500);
+        } catch(e) {}
+    }
+
+    function playSelectSound() {
+        try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = 660;
+            gain.gain.value = 0.12;
+            osc.type = "triangle";
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.2);
+            osc.stop(audioCtx.currentTime + 0.2);
+            setTimeout(() => audioCtx.close(), 300);
+        } catch(e) {}
+    }
+
+    // عرض الجملة مع فراغ مميز
+    function renderSentence() {
+        if (!currentQuestion) return;
+        let rawText = currentQuestion.text;
+        // استبدال النقطة بفراغ مميز
+        let formatted = rawText.replace("............", "<span class='blank-highlight'>__________</span>");
+        sentenceDisplay.innerHTML = formatted;
+    }
+
+    // بناء أزرار الأفعال بناءً على خيارات السؤال الحالي (مبعثرة)
+    function renderVerbs() {
+        if (!currentQuestion) return;
+        const opts = currentQuestion.options;
+        // خلط الخيارات لجعلها عشوائية (مبعثرة)
+        const shuffled = [...opts];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        verbsContainer.innerHTML = "";
+        shuffled.forEach(verb => {
+            const btn = document.createElement("button");
+            btn.className = "verb-card";
+            btn.textContent = verb;
+            btn.addEventListener("click", () => {
+                if (answeredFlag) {
+                    feedbackMsgDiv.innerHTML = "⚠️ لقد أجبت على هذا السؤال بالفعل! انتقل للسؤال التالي.";
+                    playWrongSound();
+                    return;
+                }
+                // اختيار فعل
+                selectedVerb = verb;
+                selectedVerbDisplaySpan.innerText = verb;
+                playSelectSound();
+                // التحقق المبدئي: هل هذا الفعل هو الصحيح؟
+                const isMatch = (verb === currentQuestion.correctVerb);
+                if (isMatch) {
+                    // عرض الفعل المنصوب بشكل صحيح
+                    verbFormPreviewSpan.innerText = `${verb} (منصوب بشكل صحيح)`;
+                    feedbackMsgDiv.innerHTML = `✅ فعل جيد! " ${verb} " مناسب ومعرب بشكل صحيح. اضغط تأكيد لتسجيل النقطة.`;
+                    feedbackMsgDiv.style.background = "#d4f1d9";
+                } else {
+                    verbFormPreviewSpan.innerText = `❌ ${verb} غير مناسب أو غير مضبوط بالشكل الصحيح.`;
+                    feedbackMsgDiv.innerHTML = `⚠️ الفعل "${verb}" غير مناسب لهذا الفراغ. حاول بفعل آخر مناسب للأداة (${currentQuestion.correctVerb}).`;
+                    feedbackMsgDiv.style.background = "#ffe0db";
+                }
+            });
+            verbsContainer.appendChild(btn);
+        });
+    }
+
+    // تحديث واجهة السؤال بالكامل
+    function loadQuestion() {
+        if (currentIndex >= questionsList.length) {
+            showCompletion();
+            return;
+        }
+        currentQuestion = questionsList[currentIndex];
+        renderSentence();
+        renderVerbs();
+        // إعادة تعيين المتغيرات
+        selectedVerb = null;
+        selectedVerbDisplaySpan.innerText = "—";
+        verbFormPreviewSpan.innerText = "—";
+        answeredFlag = false;
+        confirmedAttempt = false;
+        feedbackMsgDiv.innerHTML = "🌟 اختر الفعل المناسب من البطاقات المبعثرة ثم اضغط تأكيد.";
+        feedbackMsgDiv.style.background = "#eef2ff";
+        currentQSpan.innerText = currentIndex + 1;
+        totalQSpan.innerText = questionsList.length;
+    }
+
+    // دالة التأكيد (التحقق النهائي)
+    function checkAnswer() {
+        if (answeredFlag) {
+            feedbackMsgDiv.innerHTML = "🚫 لقد أجبت سابقاً على هذا السؤال! انتقل للسؤال التالي.";
+            playWrongSound();
+            return;
+        }
+        if (!selectedVerb) {
+            feedbackMsgDiv.innerHTML = "📢 يرجى اختيار فعل من البطاقات أولاً!";
+            playWrongSound();
+            return;
+        }
+        if (!currentQuestion) return;
+        
+        const isCorrect = (selectedVerb === currentQuestion.correctVerb);
+        if (isCorrect) {
+            // إجابة صحيحة
+            userScore++;
+            scoreSpan.innerText = userScore;
+            playCorrectSound();
+            feedbackMsgDiv.innerHTML = `🎉 ممتاز! إجابة صحيحة 🎉 الفعل "${selectedVerb}" مناسب للفراغ وعلامة نصبه الفتحة.`;
+            feedbackMsgDiv.style.background = "#c6f7d0";
+            answeredFlag = true;
+            confirmedAttempt = true;
+            // عرض الفعل بشكل نهائي
+            verbFormPreviewSpan.innerText = `${currentQuestion.correctVerb} ✅ (إجابة نموذجية)`;
+        } else {
+            playWrongSound();
+            feedbackMsgDiv.innerHTML = `❌ إجابة غير صحيحة! الفعل "${selectedVerb}" غير مناسب. الإجابة الصحيحة هي: ${currentQuestion.correctVerb}. حاول في السؤال القادم.`;
+            feedbackMsgDiv.style.background = "#ffe0db";
+            // لا نجعل answeredFlag = true حتى يمكنه تجربة إجابة أخرى؟ لكن نسمح بتغيير الإجابة بعد الخطأ ولكن إذا غير اختار الفعل الصحيح يمكنه الضغط على تأكيد ثانية.
+            // ولكن حتى لا يتم استغلال النقاط مرارًا، نمنح الفرصة للإجابة الصحيحة مرة أخرى لأن الطالب يتعلم.
+            // لكن لمنع الغش: يمكنه إعادة المحاولة في نفس السؤال لكن إذا صحح سيمنح نقطة فقط إذا لم يكن قد أخذها. نسمح بذلك.
+            // لكن نسمح بإعادة التأكيد بعد خطأ بشرط ألا يكون قد حصل على نقطة في هذا السؤال.
+            // نترك answeredFlag = false حتى يتمكن من إعادة المحاولة. ولكن لمنع التكرار اللانهائي للصوت، الأمر جيد.
+            confirmedAttempt = true; // مسجل محاولة ولكن لم يتم إغلاق السؤال.
+            // لا نغير النقاط
+        }
+        // بعد التأكيد نسمح بالانتقال ولكن إذا كانت الإجابة خاطئة سنسمح له بتجربة إجابة أخرى.
+        // نجعل confirmedAttempt = true دائمًا بعد التأكيد.
+    }
+
+    // الانتقال للسؤال التالي
+    function nextQuestionHandler() {
+        // إذا لم يقم بأي محاولة تأكيد (لم يضغط تأكيد نهائياً)
+        if (!confirmedAttempt && !answeredFlag) {
+            feedbackMsgDiv.innerHTML = "❗ يرجى الضغط على 'تأكيد الإجابة' أولاً قبل الانتقال!";
+            playWrongSound();
+            return;
+        }
+        // لو لم يجب بشكل صحيح ولكن ضغط تأكيد وأخطأ، يسمح بالانتقال
+        if (currentIndex + 1 <= questionsList.length) {
+            currentIndex++;
+            if (currentIndex < questionsList.length) {
+                loadQuestion();
+            } else {
+                showCompletion();
+            }
+        } else {
+            showCompletion();
+        }
+    }
+
+    function showCompletion() {
+        finalScoreMsgSpan.innerHTML = `لقد حصلت على ${userScore} من ${questionsList.length} 🎓<br> مبارك! أتقنت الفعل المضارع.`;
+        completionModal.style.visibility = "visible";
+        playCorrectSound();
+    }
+
+    function resetGame() {
+        currentIndex = 0;
+        userScore = 0;
+        answeredFlag = false;
+        selectedVerb = null;
+        confirmedAttempt = false;
+        scoreSpan.innerText = "0";
+        completionModal.style.visibility = "hidden";
+        loadQuestion();
+        feedbackMsgDiv.innerHTML = "✨ تم إعادة اللعبة! اختر الفعل المناسب لكل جملة.";
+        feedbackMsgDiv.style.background = "#eef2ff";
+    }
+
+    // إضافة الأحداث
+    function bindGameEvents() {
+        checkBtn.addEventListener("click", checkAnswer);
+        nextBtn.addEventListener("click", nextQuestionHandler);
+        resetBtn.addEventListener("click", resetGame);
+        restartGameBtn.addEventListener("click", () => {
+            resetGame();
+        });
+    }
+
+    // تهيئة اللعبة
+    function init() {
+        totalQSpan.innerText = questionsList.length;
+        bindGameEvents();
+        loadQuestion();
+    }
+
+    init();
+</script>
+</body>
+</html>
